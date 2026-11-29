@@ -1,0 +1,71 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Resource-Constrained Distributed Computing: Enabling Data-Parallel Model Training on Consumer Laptops\\
+}
+
+\author{\IEEEauthorblockN{Suyash Srivastava (25BCE5366)}
+\IEEEauthorblockA{\textit{B.Tech Computer Science Engineering} \\
+\textit{VIT Chennai}\\
+}
+\and
+\IEEEauthorblockN{Shanil Singh (25BCE5380)}
+\IEEEauthorblockA{\textit{B.Tech Computer Science Engineering} \\
+\textit{VIT Chennai}\\
+}
+}
+
+\IEEEspecialpapernotice{\textbf{DA Category: Project}}
+
+\maketitle
+
+\begin{abstract}
+Modern machine learning (ML) workloads are highly compute-intensive, yet dedicated high-performance clusters and cloud-based GPU resources remain expensive and largely inaccessible to students or small research groups. This study investigates the feasibility of pooling a network of standard, unmodified consumer laptops into a functional distributed computing cluster capable of efficiently executing resource-intensive ML training. To achieve this, we developed a distributed architecture utilizing a multithreaded C program with message-passing to coordinate parallel execution across independent physical machines. Building upon this foundational framework, we implemented a data-parallel strategy for ML model training, where training datasets are partitioned across the network, gradients are computed locally on each machine, and model parameters are periodically synchronized with a primary coordinating node. Ultimately, this work demonstrates that meaningful distributed computing and scalable AI model training can be achieved using constrained, heterogeneous commodity hardware without relying on specialized server infrastructure. The project provides practical insights into network-based hardware pooling, inter-node communication design, and the trade-offs governing resource-efficient ML systems.
+\end{abstract}
+
+\begin{IEEEkeywords}
+distributed computing, data parallelism, machine learning, cluster computing
+\end{IEEEkeywords}
+
+\section{Literature Review}
+
+\subsection{Foundations of Distributed and Parallel Computing}
+The core principle of distributed computing is that computational problems can be decomposed and executed concurrently across multiple independent processors connected via a network, coordinating through explicit message exchange rather than shared memory. Valiant (1990) formalized this paradigm through the Bulk Synchronous Parallel (BSP) model, abstracting computation into a series of ``supersteps'' that encompass local computation, inter-node communication, and a global synchronization barrier \cite{valiant1990bridging}. This theoretical bridge between hardware and algorithm design underpins the data-parallel ML frameworks discussed in this review. At the implementation level, practical mechanisms for independent node coordination are provided by message-passing standards and optimized collective communication routines, such as those analyzed by Thakur, Rabenseifner, and Gropp (2005) for the MPICH library \cite{thakur2005optimization}. These theoretical and practical foundations directly inform the distributed architecture of this project, wherein a primary node mirrors the BSP superstep structure by distributing tasks and collecting results across a small, heterogeneous laptop cluster via message passing.
+
+\subsection{Data Parallelism and Synchronization Models for Distributed Model Training}
+Data parallelism is the dominant strategy when applying distributed computing to machine learning. In this approach, the dataset is partitioned across multiple workers, each holding a model copy, computing gradients on local data shards, and synchronizing with a central coordinator (often a parameter server). Hu, Wang, and Wu (2020) analyzed this architecture on heterogeneous edge devices---an environment closely mirroring a consumer laptop cluster \cite{hu2020distributed}. They contrasted three synchronization models: Bulk Synchronous Parallel (BSP), Stale Synchronous Parallel (SSP), and Totally Asynchronous Parallel (TAP). Their findings indicate that strict BSP synchronization causes significant idle waiting, consuming more than half of the total training time when worker speeds vary. To resolve this, they proposed ADSP, a model that allows faster workers to proceed while committing updates at strategic intervals, enhancing convergence speed while maintaining correctness. Because consumer laptops inherently vary in CPU capabilities, memory bandwidth, and background loads, this research directly informs the parameter synchronization strategy necessary for training efficiency in this project.
+
+\subsection{Reducing Communication Overhead: Pipeline and Hybrid Parallelism}
+A primary bottleneck in data parallelism is communication overhead. As the number of workers increases, gradient and parameter exchange can dominate training time. Narayanan et al. (2019) quantified this limitation, revealing that communication stalls can account for up to ninety percent of total training time in large worker counts, even on systems equipped with fast interconnects \cite{narayanan2019pipedream}. Their proposed system, PipeDream, mitigates this by combining intra-batch data parallelism with inter-batch pipeline parallelism. By partitioning model layers across workers and overlapping computation with communication, only activations and gradients between adjacent layers cross the network. While advanced pipeline parallelism exceeds the scope of this project, the core insight---that communication volume and topology dictate cluster efficiency---is vital for optimizing the message-passing protocol and synchronization steps used throughout this study.
+
+\subsection{Heterogeneity and Straggler Mitigation in Non-Dedicated Environments}
+The majority of large-scale distributed training research assumes a homogeneous, dedicated hardware environment, such as identical GPUs in a data center. In contrast, Chen et al. (2023) focused on ``non-dedicated'' environments characterized by unequal and fluctuating processing capacities (e.g., spot instances or shared clusters) \cite{chen2023accelerating}. They identified slower workers, termed ``stragglers,'' as the root cause of inefficiency in synchronous training. Their solution, semi-dynamic load balancing (LB-BSP), maintains the standard BSP barrier but adaptively resizes each worker's batch at synchronization points to align with its instantaneous processing speed. This method achieved training-time improvements of up to fifty-four percent over traditional coordination schemes. This literature is highly pertinent to the current project, as an ad hoc consumer laptop cluster is intrinsically non-dedicated and heterogeneous. The load-balancing strategies proposed by Chen et al. provide a concrete methodology for optimizing data-parallel training beyond simple, equal data partitioning.
+
+\subsection{Positioning of the Present Work}
+The reviewed literature establishes two critical points that motivate this study:
+\begin{enumerate}
+    \item The foundational mechanisms of distributed computing---such as message passing, synchronization barriers, and data partitioning---are mature and robust enough to support small, ad hoc clusters \cite{valiant1990bridging, thakur2005optimization}.
+    \item Significant research on pipeline parallelism, synchronization models, and straggler mitigation has been conducted almost exclusively on high-end hardware, such as GPU data centers or cloud spot markets \cite{narayanan2019pipedream, hu2020distributed, chen2023accelerating}.
+\end{enumerate}
+
+Consequently, there is a distinct gap in literature demonstrating these principles on minimal, consumer-grade laptop clusters over local networks. This project addresses this gap in a resource-constrained educational setting. It establishes basic distributed execution grounded in the classical BSP model and applies literature-informed data-parallel training and heterogeneity mitigation principles to practical ML workloads. Ultimately, this work positions itself as a proof-of-concept that scalable AI training concepts remain highly accessible without the need for specialized server hardware.
+
+\begin{thebibliography}{00}
+\bibitem{chen2023accelerating} C. Chen, Q. Weng, W. Wang, B. Li, and B. Li, ``Accelerating distributed learning in non-dedicated environments,'' \textit{IEEE Transactions on Cloud Computing}, vol. 11, no. 1, pp. 515--531, 2023.
+\bibitem{hu2020distributed} H. Hu, D. Wang, and C. Wu, ``Distributed machine learning through heterogeneous edge systems,'' in \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, vol. 34, no. 05, pp. 7179--7186, 2020.
+\bibitem{narayanan2019pipedream} D. Narayanan, A. Harlap, A. Phanishayee, V. Seshadri, N. R. Devanur, G. R. Ganger, P. B. Gibbons, and M. Zaharia, ``PipeDream: Generalized pipeline parallelism for DNN training,'' in \textit{Proceedings of the 27th ACM Symposium on Operating Systems Principles (SOSP '19)}, pp. 1--15, ACM, 2019.
+\bibitem{thakur2005optimization} R. Thakur, R. Rabenseifner, and W. Gropp, ``Optimization of collective communication operations in MPICH,'' \textit{The International Journal of High Performance Computing Applications}, vol. 19, no. 1, pp. 49--66, 2005.
+\bibitem{valiant1990bridging} L. G. Valiant, ``A bridging model for parallel computation,'' \textit{Communications of the ACM}, vol. 33, no. 8, pp. 103--111, 1990.
+\end{thebibliography}
+
+\end{document}
