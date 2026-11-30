@@ -1,0 +1,18 @@
+{
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true,
+        "**/c:\\Shanil\\Notes\\VS\\GitHub\\Tests\\Cloud Computing\\main.aux": true,
+        "**/c:\\Shanil\\Notes\\VS\\GitHub\\Tests\\Cloud Computing\\main.log": true,
+        "**/c:\\Shanil\\Notes\\VS\\GitHub\\Tests\\Cloud Computing\\main.gz": true,
+        "**/c:\\Shanil\\Notes\\VS\\GitHub\\Tests\\Cloud Computing\\main.out": true,
+        "**/c:\\Shanil\\Notes\\VS\\GitHub\\Tests\\Cloud Computing\\Docs\\main.aux": true,
+        "**/c:\\Shanil\\Notes\\VS\\GitHub\\Tests\\Cloud Computing\\Docs\\main.log": true,
+        "**/c:\\Shanil\\Notes\\VS\\GitHub\\Tests\\Cloud Computing\\Docs\\main.gz": true,
+        "**/c:\\Shanil\\Notes\\VS\\GitHub\\Tests\\Cloud Computing\\Docs\\main.out": true
+    }
+}
